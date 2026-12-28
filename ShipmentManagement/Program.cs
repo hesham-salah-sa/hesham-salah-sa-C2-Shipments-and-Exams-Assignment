@@ -2,8 +2,17 @@
 using System.Globalization;
 using System.Text;
 
-// DAILY COUNTERS GO HERE
+// Task 09 - Daily shipment summary state
+StringBuilder shipmentList = new StringBuilder();
 
+int shipmentCount = 0;
+int scheduledCount = 0;
+int inTransitCount = 0;
+int overdueCount = 0;
+int deliveredOnTimeCount = 0;
+int deliveredLateCount = 0;
+
+long totalTripMinutes = 0;
 do
 {
     // Task 01 - Shipment reference
@@ -69,12 +78,105 @@ do
         dispatchUtc,
         deadlineUtc,
         actualDeliveryUtc);
-    // TASKS 08-09 GO HERE
 
+    // Task 08 - Print shipment report
+    PrintShipmentReport(
+        reference,
+        customerName,
+        origin,
+        destination,
+        category,
+        registrationLocal,
+        dispatchLocal,
+        dispatchUtc,
+        destinationDispatchLocal,
+        deadlineLocal,
+        delivered,
+        actualDeliveryLocal,
+        tripTime,
+        status);
+
+    // Task 09 - Collect daily shipment statistics
+    shipmentCount++;
+
+    shipmentList
+        .Append(shipmentCount)
+        .Append(". ")
+        .Append(reference)
+        .Append(" | ")
+        .Append(customerName)
+        .Append(" | ")
+        .Append(origin)
+        .Append(" to ")
+        .Append(destination)
+        .Append(" | ")
+        .AppendLine(status);
+
+    switch (status)
+    {
+        case "Scheduled":
+            scheduledCount++;
+            break;
+
+        case "In Transit":
+            inTransitCount++;
+            break;
+
+        case "Overdue":
+            overdueCount++;
+            break;
+
+        case "Delivered on Time":
+            deliveredOnTimeCount++;
+            break;
+
+        case "Delivered Late":
+            deliveredLateCount++;
+            break;
+    }
+
+    if (delivered)
+    {
+        totalTripMinutes += (long)tripTime.TotalMinutes;
+    }
 } while (ReadYesNo("Process another shipment? (Y/N):"));
 
-// DAILY SUMMARY GOES HERE
+// Task 09 - Print end-of-day summary
 
+shipmentList.Insert(
+    0,
+    "SHIPMENTS TODAY: " + shipmentCount + Environment.NewLine);
+
+int deliveredCount =
+    deliveredOnTimeCount + deliveredLateCount;
+
+string averageTripTime = deliveredCount == 0
+    ? "N/A"
+    : FormatDuration(
+        TimeSpan.FromMinutes(
+            totalTripMinutes / deliveredCount));
+
+shipmentList.AppendLine();
+
+AppendField(shipmentList, "Scheduled",
+    scheduledCount.ToString(), 17);
+
+AppendField(shipmentList, "In Transit",
+    inTransitCount.ToString(), 17);
+
+AppendField(shipmentList, "Overdue",
+    overdueCount.ToString(), 17);
+
+AppendField(shipmentList, "Delivered on Time",
+    deliveredOnTimeCount.ToString(), 17);
+
+AppendField(shipmentList, "Delivered Late",
+    deliveredLateCount.ToString(), 17);
+
+AppendField(shipmentList, "Average trip time",
+    averageTripTime, 17);
+
+Console.WriteLine(shipmentList.ToString());
 
 // ========================================
 // Task 01 - Shipment reference
@@ -553,4 +655,128 @@ static string GetShipmentStatus(
     }
 
     return "Overdue";
+}
+
+// ========================================
+// Task 08 - Shipment report
+// ========================================
+
+static void PrintShipmentReport(
+    string reference,
+    string customerName,
+    string origin,
+    string destination,
+    string category,
+    DateTime registrationLocal,
+    DateTime dispatchLocal,
+    DateTime dispatchUtc,
+    DateTime destinationDispatchLocal,
+    DateTime deadlineLocal,
+    bool delivered,
+    DateTime actualDeliveryLocal,
+    TimeSpan tripTime,
+    string status)
+{
+    StringBuilder report = new StringBuilder();
+
+    string separator = new string('=', 40);
+
+    report.AppendLine(separator);
+
+    string title = "SHIPMENT REPORT";
+
+    report.AppendLine(
+        title.PadLeft((40 + title.Length) / 2));
+
+    report.AppendLine(separator);
+
+    const int width = 16;
+
+    AppendField(report, "Reference", reference, width);
+
+    AppendField(report, "Customer", customerName, width);
+
+    AppendField(report, "Route",
+        origin + " to " + destination, width);
+
+    AppendField(report, "Category", category, width);
+
+    AppendField(report, "Registered",
+        FormatDateTime(registrationLocal)
+        + " (" + origin + ")", width);
+
+    AppendField(report, "Dispatch",
+        FormatDateTime(dispatchLocal)
+        + " (" + origin + ")", width);
+
+    AppendField(report, "Dispatch UTC",
+        FormatDateTime(dispatchUtc) + " UTC", width);
+
+    AppendField(report, "Destination Time",
+        FormatDateTime(destinationDispatchLocal)
+        + " (" + destination + ")", width);
+
+    AppendField(report, "Deadline",
+        FormatDateTime(deadlineLocal)
+        + " (" + destination + ")", width);
+
+    if (delivered)
+    {
+        AppendField(report, "Delivered",
+            FormatDateTime(actualDeliveryLocal)
+            + " (" + destination + ")", width);
+
+        AppendField(report, "Trip Time",
+            FormatDuration(tripTime), width);
+    }
+    else
+    {
+        AppendField(report, "Delivered",
+            "not delivered yet", width);
+    }
+
+    AppendField(report, "Status", status, width);
+
+    report.AppendLine(separator);
+
+    Console.WriteLine(report.ToString());
+}
+
+
+// ========================================
+// Shared formatting helpers
+// ========================================
+
+static string FormatDateTime(DateTime dateTime)
+{
+    return dateTime.ToString(
+        "yyyy-MM-dd HH:mm",
+        CultureInfo.InvariantCulture);
+}
+
+static string FormatDuration(TimeSpan duration)
+{
+    return FormatUnit(duration.Days, "day")
+        + ", "
+        + FormatUnit(duration.Hours, "hour")
+        + ", "
+        + FormatUnit(duration.Minutes, "minute");
+}
+
+static string FormatUnit(int value, string unit)
+{
+    return value + " " + unit
+        + (value == 1 ? "" : "s");
+}
+
+static void AppendField(
+    StringBuilder builder,
+    string label,
+    string value,
+    int width)
+{
+    builder
+        .Append(label.PadRight(width))
+        .Append(" : ")
+        .AppendLine(value);
 }
