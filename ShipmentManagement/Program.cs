@@ -701,6 +701,8 @@ static void PrintShipmentReport(
 
     AppendField(report, "Category", category, width);
 
+    report.AppendLine();
+
     AppendField(report, "Registered",
         FormatDateTime(registrationLocal)
         + " (" + origin + ")", width);
@@ -719,6 +721,8 @@ static void PrintShipmentReport(
     AppendField(report, "Deadline",
         FormatDateTime(deadlineLocal)
         + " (" + destination + ")", width);
+
+    report.AppendLine();
 
     if (delivered)
     {
