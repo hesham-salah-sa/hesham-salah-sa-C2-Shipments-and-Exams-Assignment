@@ -59,8 +59,26 @@ string answerKey = ReadAnswerKey();
 
 int questionCount = answerKey.Length;
 
-// DAILY CANDIDATE COUNTERS GO HERE
+// Task 18 - Daily candidate statistics
 
+StringBuilder candidateList = new StringBuilder();
+
+int candidateCount = 0;
+
+int acceptedCount = 0;
+int rejectedCount = 0;
+
+int passedCount = 0;
+int failedCount = 0;
+
+int invalidSubmissionCount = 0;
+int scoredCount = 0;
+
+double totalScore = 0;
+double highestScore = 0;
+
+// Task 17 - Certificate counter
+int certificateCounter = 0;
 do
 {
     // Task 12 - Candidate registration
@@ -108,8 +126,18 @@ do
             + availableMinutes + " minutes");
     }
 
-    // TASK 18 ADMISSION COUNTERS GO HERE
+    // Task 18 - Count candidate admission
 
+    candidateCount++;
+
+    if (accepted)
+    {
+        acceptedCount++;
+    }
+    else
+    {
+        rejectedCount++;
+    }
     string candidateOutcome = loginDecision;
 
     if (accepted)
@@ -127,7 +155,7 @@ do
 
             Console.WriteLine(candidateOutcome);
 
-            // TASK 18 INVALID SUBMISSION COUNTER GOES HERE
+            invalidSubmissionCount++;
         }
         else
         {
@@ -165,14 +193,89 @@ do
             candidateOutcome =
                 grade + " " + FormatScore(score);
 
-            // TASKS 17-18 PASSED CERTIFICATE AND SCORE COUNTERS GO HERE
+            // Task 18 - Record valid scores
+
+            scoredCount++;
+
+            totalScore += score;
+
+            if (score > highestScore)
+            {
+                highestScore = score;
+            }
+
+            if (score >= 60)
+            {
+                passedCount++;
+
+                // Task 17 - Certificate
+                certificateCounter++;
+
+                PrintCertificate(
+                    candidateName,
+                    examTitle,
+                    grade,
+                    submissionUtc,
+                    germanyZone,
+                    certificateCounter);
+            }
+            else
+            {
+                failedCount++;
+            }
         }
     }
-    // TASK 18 DAILY LIST ENTRY GOES HERE
+    // Task 18 - Add candidate to daily list
 
+    candidateList
+        .Append(candidateCount)
+        .Append(". ")
+        .Append(candidateName)
+        .Append(" | ")
+        .Append(location)
+        .Append(" | ")
+        .AppendLine(candidateOutcome);
 } while (ReadYesNo("Process another candidate? (Y/N):"));
-// DAILY CANDIDATE SUMMARY GOES HERE
+// Task 18 - End-of-day candidate summary
 
+candidateList.Insert(
+    0,
+    "CANDIDATES TODAY: "
+    + candidateCount
+    + Environment.NewLine);
+
+candidateList.AppendLine();
+
+AppendField(candidateList, "Accepted",
+    acceptedCount.ToString(), 19);
+
+AppendField(candidateList, "Rejected",
+    rejectedCount.ToString(), 19);
+
+AppendField(candidateList, "Passed",
+    passedCount.ToString(), 19);
+
+AppendField(candidateList, "Failed",
+    failedCount.ToString(), 19);
+
+AppendField(candidateList, "Invalid submission",
+    invalidSubmissionCount.ToString(), 19);
+
+string averageText = scoredCount == 0
+    ? "N/A"
+    : FormatScore(totalScore / scoredCount);
+
+string highestText = scoredCount == 0
+    ? "N/A"
+    : FormatScore(highestScore);
+
+AppendField(candidateList, "Average score",
+    averageText, 19);
+
+AppendField(candidateList, "Highest score",
+    highestText, 19);
+
+Console.WriteLine(candidateList.ToString());
 
 // ========================================
 // Task 10 - Exam configuration functions
@@ -774,4 +877,83 @@ static void PrintExamResult(
     result.AppendLine(separator);
 
     Console.WriteLine(result.ToString());
+}
+
+// ========================================
+// Task 17 - Candidate certificate
+// ========================================
+
+static void PrintCertificate(
+    string candidateName,
+    string examTitle,
+    string grade,
+    DateTime submissionUtc,
+    TimeZoneInfo germanyZone,
+    int certificateCounter)
+{
+    DateTime submissionGermany =
+        TimeZoneInfo.ConvertTimeFromUtc(
+            submissionUtc, germanyZone);
+
+    DateTime certificateDate = submissionGermany.Date;
+
+    DateTime expiryDate = certificateDate.AddYears(2);
+
+    char firstInitial =
+        char.ToUpperInvariant(candidateName[0]);
+
+    int lastNameStart =
+        candidateName.LastIndexOf(' ') + 1;
+
+    char lastInitial =
+        char.ToUpperInvariant(
+            candidateName[lastNameStart]);
+
+    string certificateNumber =
+        "CERT-"
+        + certificateDate.ToString(
+            "yyyyMMdd",
+            CultureInfo.InvariantCulture)
+        + "-"
+        + firstInitial
+        + lastInitial
+        + "-"
+        + certificateCounter.ToString(
+            "D4",
+            CultureInfo.InvariantCulture);
+
+    StringBuilder certificate = new StringBuilder();
+
+    certificate.AppendLine("Certificate {NUMBER}");
+
+    certificate.AppendLine(
+        "This certifies that {NAME} passed {EXAM}");
+
+    certificate.AppendLine(
+        "with grade {GRADE} on {DATE}. Valid until {EXPIRY}.");
+
+    certificate.Replace(
+        "{NUMBER}", certificateNumber);
+
+    certificate.Replace(
+        "{NAME}", candidateName);
+
+    certificate.Replace(
+        "{GRADE}", grade);
+
+    certificate.Replace(
+        "{DATE}",
+        certificateDate.ToString(
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture));
+
+    certificate.Replace(
+        "{EXPIRY}",
+        expiryDate.ToString(
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture));
+
+    certificate.Replace("{EXAM}", examTitle);
+
+    Console.WriteLine(certificate.ToString());
 }
