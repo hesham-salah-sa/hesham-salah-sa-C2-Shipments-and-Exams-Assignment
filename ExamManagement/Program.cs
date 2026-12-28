@@ -110,8 +110,64 @@ do
 
     // TASK 18 ADMISSION COUNTERS GO HERE
 
-    // TASKS 14-16 GO HERE
+    string candidateOutcome = loginDecision;
 
+    if (accepted)
+    {
+        // Task 14 - Submission validation
+        DateTime submissionUtc = ReadLocalUtc(
+            "Local submission time (yyyy-MM-dd HH:mm):",
+            candidateZone);
+
+        if (submissionUtc < candidateStartUtc
+            || submissionUtc > examEndUtc)
+        {
+            candidateOutcome =
+                "Submission rejected: outside the allowed time";
+
+            Console.WriteLine(candidateOutcome);
+
+            // TASK 18 INVALID SUBMISSION COUNTER GOES HERE
+        }
+        else
+        {
+            string answers = ReadAnswers(questionCount);
+
+            // Task 15 - Marking answers
+            int correctAnswers = MarkAnswers(
+                answerKey,
+                answers,
+                out string marking);
+
+            double score =
+                correctAnswers * 100.0 / questionCount;
+
+            string grade = GetGrade(score);
+
+            int usedMinutes = (int)(
+                submissionUtc - candidateStartUtc)
+                .TotalMinutes;
+
+            // Task 16 - Exam result
+            PrintExamResult(
+                candidateName,
+                examTitle,
+                location,
+                usedMinutes,
+                answerKey,
+                answers,
+                marking,
+                correctAnswers,
+                questionCount,
+                score,
+                grade);
+
+            candidateOutcome =
+                grade + " " + FormatScore(score);
+
+            // TASKS 17-18 PASSED CERTIFICATE AND SCORE COUNTERS GO HERE
+        }
+    }
     // TASK 18 DAILY LIST ENTRY GOES HERE
 
 } while (ReadYesNo("Process another candidate? (Y/N):"));
@@ -539,4 +595,183 @@ static bool ReadYesNo(string prompt)
 
         Console.WriteLine("Invalid choice. Enter Y or N.");
     }
+}
+
+// ========================================
+// Task 14 - Answer validation
+// ========================================
+
+static string ReadAnswers(int questionCount)
+{
+    while (true)
+    {
+        string answers = ReadText(
+            "Answers (A-D, - for blank):")
+            .Replace(" ", "")
+            .ToUpperInvariant();
+
+        bool valid = answers.Length == questionCount;
+
+        if (valid)
+        {
+            for (int i = 0; i < answers.Length; i++)
+            {
+                char answer = answers[i];
+
+                bool isAllowed =
+                    (answer >= 'A' && answer <= 'D')
+                    || answer == '-';
+
+                if (!isAllowed)
+                {
+                    valid = false;
+                    break;
+                }
+            }
+        }
+
+        if (valid)
+        {
+            return answers;
+        }
+
+        Console.WriteLine(
+            "Invalid answers. Use A to D, or - for a blank.");
+    }
+}
+
+// ========================================
+// Task 15 - Mark answers and calculate grade
+// ========================================
+
+static int MarkAnswers(
+    string answerKey,
+    string answers,
+    out string marking)
+{
+    StringBuilder markingBuilder = new StringBuilder();
+
+    int correctCount = 0;
+
+    for (int i = 0; i < answerKey.Length; i++)
+    {
+        if (answers[i] == '-')
+        {
+            markingBuilder.Append('-');
+        }
+        else if (answers[i] == answerKey[i])
+        {
+            markingBuilder.Append('+');
+            correctCount++;
+        }
+        else
+        {
+            markingBuilder.Append('x');
+        }
+    }
+
+    marking = markingBuilder.ToString();
+
+    return correctCount;
+}
+
+static string GetGrade(double score)
+{
+    if (score >= 90)
+    {
+        return "Excellent";
+    }
+
+    if (score >= 80)
+    {
+        return "Very Good";
+    }
+
+    if (score >= 70)
+    {
+        return "Good";
+    }
+
+    if (score >= 60)
+    {
+        return "Pass";
+    }
+
+    return "Fail";
+}
+
+static string FormatScore(double score)
+{
+    return score.ToString(
+        "F2",
+        CultureInfo.InvariantCulture) + "%";
+}
+
+// ========================================
+// Task 16 - Exam result report
+// ========================================
+
+static void PrintExamResult(
+    string candidateName,
+    string examTitle,
+    string location,
+    int usedMinutes,
+    string answerKey,
+    string answers,
+    string marking,
+    int correctAnswers,
+    int questionCount,
+    double score,
+    string grade)
+{
+    StringBuilder result = new StringBuilder();
+
+    string separator = new string('=', 40);
+
+    result.AppendLine(separator);
+
+    string title = "EXAM RESULT";
+
+    result.AppendLine(
+        title.PadLeft((40 + title.Length) / 2));
+
+    result.AppendLine(separator);
+
+    const int width = 14;
+
+    AppendField(result, "Candidate",
+        candidateName, width);
+
+    AppendField(result, "Exam",
+        examTitle, width);
+
+    AppendField(result, "Location",
+        location, width);
+
+    AppendField(result, "Used time",
+        usedMinutes + " minutes", width);
+
+    result.AppendLine();
+
+    AppendField(result, "Answer key",
+        answerKey, width);
+
+    AppendField(result, "Your answers",
+        answers, width);
+
+    AppendField(result, "Marking",
+        marking, width);
+
+    AppendField(result, "Correct",
+        correctAnswers + " of " + questionCount, width);
+
+    AppendField(result, "Score",
+        FormatScore(score), width);
+
+    AppendField(result, "Grade",
+        grade, width);
+
+    result.AppendLine(separator);
+
+    Console.WriteLine(result.ToString());
 }
