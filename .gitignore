@@ -10,10 +10,10 @@
 *.userosscache
 *.sln.docstates
 *.env
-
+BenchmarkDotNet.Artifacts/
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
-
+global.json
 # Mono auto generated files
 mono_crash.*
 
