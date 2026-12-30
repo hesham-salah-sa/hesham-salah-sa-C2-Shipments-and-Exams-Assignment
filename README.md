@@ -115,12 +115,12 @@ The following is the complete summary table from the successful run. Times and a
 
 | Method | Lines | Mean | Error | StdDev | Median | Ratio | RatioSD | Gen0 | Gen1 | Gen2 | Allocated | Alloc Ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| StringConcat | 10 | 1,593.2 ns | 80.60 ns | 237.66 ns | 1,670.9 ns | 1.03 | 0.23 | 4.2686 | - | - | 6.54 KB | 1.00 |
-| Builder | 10 | 1,033.6 ns | 59.50 ns | 175.45 ns | 1,147.8 ns | 0.67 | 0.16 | 2.2793 | - | - | 3.49 KB | 0.53 |
-| BuilderWithCapacity | 10 | 632.8 ns | 30.10 ns | 88.74 ns | 690.3 ns | 0.41 | 0.09 | 1.5907 | - | - | 2.44 KB | 0.37 |
-| StringConcat | 100 | 150,756.5 ns | 8,343.33 ns | 24,600.51 ns | 162,581.3 ns | 1.03 | 0.27 | 387.6953 | - | - | 594 KB | 1.00 |
-| Builder | 100 | 7,018.5 ns | 361.33 ns | 1,065.38 ns | 7,500.4 ns | 0.05 | 0.01 | 17.8528 | - | - | 27.38 KB | 0.05 |
-| BuilderWithCapacity | 100 | 5,652.4 ns | 333.83 ns | 984.30 ns | 6,277.0 ns | 0.04 | 0.01 | 15.2664 | - | - | 23.53 KB | 0.04 |
+| StringConcat | 10 | 1,593.2 ns | 80.60 ns | 237.66 ns | 1,670.9 ns | 1.03 | 0.23 | 4.2686 | 0 | 0 | 6.54 KB | 1.00 |
+| Builder | 10 | 1,033.6 ns | 59.50 ns | 175.45 ns | 1,147.8 ns | 0.67 | 0.16 | 2.2793 | 0 | 0 | 3.49 KB | 0.53 |
+| BuilderWithCapacity | 10 | 632.8 ns | 30.10 ns | 88.74 ns | 690.3 ns | 0.41 | 0.09 | 1.5907 | 0 | 0 | 2.44 KB | 0.37 |
+| StringConcat | 100 | 150,756.5 ns | 8,343.33 ns | 24,600.51 ns | 162,581.3 ns | 1.03 | 0.27 | 387.6953 | 0 | 0 | 594 KB | 1.00 |
+| Builder | 100 | 7,018.5 ns | 361.33 ns | 1,065.38 ns | 7,500.4 ns | 0.05 | 0.01 | 17.8528 | 0 | 0 | 27.38 KB | 0.05 |
+| BuilderWithCapacity | 100 | 5,652.4 ns | 333.83 ns | 984.30 ns | 6,277.0 ns | 0.04 | 0.01 | 15.2664 | 0 | 0 | 23.53 KB | 0.04 |
 | StringConcat | 1,000 | 18,517,415.6 ns | 664,141.05 ns | 1,958,235.01 ns | 19,428,810.9 ns | 1.01 | 0.16 | 27,343.7500 | 9,343.7500 | 9,343.7500 | 58,678.71 KB | 1.000 |
 | Builder | 1,000 | 188,338.8 ns | 5,840.02 ns | 17,219.42 ns | 197,736.8 ns | 0.01 | 0.00 | 73.9746 | 36.8652 | 36.8652 | 242.10 KB | 0.004 |
 | BuilderWithCapacity | 1,000 | 195,709.7 ns | 5,703.28 ns | 16,816.24 ns | 200,949.0 ns | 0.01 | 0.00 | 73.9746 | 73.9746 | 73.9746 | 234.49 KB | 0.004 |
@@ -135,17 +135,17 @@ The rankings below are ordered by mean execution time, from fastest to slowest. 
 
 | Rank | Method | Mean | Allocated | Gen0 | Gen1 | Gen2 |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | BuilderWithCapacity | 632.8 ns | 2.44 KB | 1.5907 | - | - |
-| 2 | Builder | 1,033.6 ns | 3.49 KB | 2.2793 | - | - |
-| 3 | StringConcat | 1,593.2 ns | 6.54 KB | 4.2686 | - | - |
+| 1 | BuilderWithCapacity | 632.8 ns | 2.44 KB | 1.5907 | 0 | 0 |
+| 2 | Builder | 1,033.6 ns | 3.49 KB | 2.2793 | 0 | 0 |
+| 3 | StringConcat | 1,593.2 ns | 6.54 KB | 4.2686 | 0 | 0 |
 
 ### 100 lines
 
 | Rank | Method | Mean | Allocated | Gen0 | Gen1 | Gen2 |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | BuilderWithCapacity | 5,652.4 ns | 23.53 KB | 15.2664 | - | - |
-| 2 | Builder | 7,018.5 ns | 27.38 KB | 17.8528 | - | - |
-| 3 | StringConcat | 150,756.5 ns | 594 KB | 387.6953 | - | - |
+| 1 | BuilderWithCapacity | 5,652.4 ns | 23.53 KB | 15.2664 | 0 | 0 |
+| 2 | Builder | 7,018.5 ns | 27.38 KB | 17.8528 | 0 | 0 |
+| 3 | StringConcat | 150,756.5 ns | 594 KB | 387.6953 | 0 | 0 |
 
 ### 1,000 lines
 
